@@ -11,7 +11,6 @@ import java.util.List;
  * REST-Controller für die Verwaltung von Assets.
  * Stellt Endpunkte zum Abrufen, Erstellen, Bearbeiten und Löschen von Assets bereit.
  */
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/assets")
 public class AssetController {

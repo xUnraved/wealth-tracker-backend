@@ -1,5 +1,7 @@
 package de.htw_berlin.wealth_tracker.controller;
 
+import de.htw_berlin.wealth_tracker.dto.AssetDTO;
+import de.htw_berlin.wealth_tracker.mapper.AssetMapper;
 import de.htw_berlin.wealth_tracker.model.Asset;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +11,7 @@ import java.util.List;
 
 /**
  * REST-Controller für die Verwaltung von Assets.
- * Stellt Endpunkte zum Abrufen, Erstellen, Bearbeiten und Löschen von Assets bereit.
+ * Nutzt AssetDTO für die Kommunikation mit dem Frontend.
  */
 @RestController
 @RequestMapping("/assets")
@@ -23,21 +25,26 @@ public class AssetController {
 
     /** GET /assets – Alle Assets zurückgeben */
     @GetMapping
-    public ResponseEntity<List<Asset>> getAssets() {
-        return ResponseEntity.ok(assetRepository.findAll());
+    public ResponseEntity<List<AssetDTO>> getAssets() {
+        List<AssetDTO> dtos = assetRepository.findAll().stream()
+                .map(AssetMapper::toDTO)
+                .toList();
+        return ResponseEntity.ok(dtos);
     }
 
     /** POST /assets – Neues Asset speichern */
     @PostMapping
-    public ResponseEntity<Asset> createAsset(@RequestBody Asset asset) {
-        return ResponseEntity.ok(assetRepository.save(asset));
+    public ResponseEntity<AssetDTO> createAsset(@RequestBody AssetDTO dto) {
+        Asset saved = assetRepository.save(AssetMapper.toEntity(dto));
+        return ResponseEntity.ok(AssetMapper.toDTO(saved));
     }
 
     /** PUT /assets/{id} – Asset bearbeiten */
     @PutMapping("/{id}")
-    public ResponseEntity<Asset> updateAsset(@PathVariable Long id, @RequestBody Asset asset) {
-        asset.setId(id);
-        return ResponseEntity.ok(assetRepository.save(asset));
+    public ResponseEntity<AssetDTO> updateAsset(@PathVariable Long id, @RequestBody AssetDTO dto) {
+        dto.setId(id);
+        Asset updated = assetRepository.save(AssetMapper.toEntity(dto));
+        return ResponseEntity.ok(AssetMapper.toDTO(updated));
     }
 
     /** DELETE /assets/{id} – Asset löschen */

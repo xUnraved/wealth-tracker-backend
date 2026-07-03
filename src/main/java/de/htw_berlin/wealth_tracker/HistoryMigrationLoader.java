@@ -13,7 +13,7 @@ import java.util.Random;
 
 /**
  * Erzeugt bei erstem Start Historien-Daten für alle bestehenden Assets.
- * Generiert 6 Zwischenpunkte zwischen Kaufdatum und heute mit leichter Zufalls-Variation.
+ * Generiert monatliche Zwischenpunkte zwischen Kaufdatum und heute mit leichter Zufalls-Variation.
  */
 @Component
 public class HistoryMigrationLoader {
@@ -28,10 +28,10 @@ public class HistoryMigrationLoader {
 
     @PostConstruct
     public void loadHistory() {
-        if (pricePointRepository.count() > 0) return; // Nur laden wenn noch keine Historie existiert
+        if (pricePointRepository.count() > 0) return;
 
         List<Asset> assets = assetRepository.findAll();
-        Random random = new Random();
+        Random random = new Random(42); // Fester Seed für reproduzierbare Testdaten
 
         for (Asset asset : assets) {
             LocalDate start = asset.getPurchaseDate();
@@ -39,23 +39,26 @@ public class HistoryMigrationLoader {
             double startValue = asset.getPurchasePrice();
             double endValue = asset.getCurrentValue();
 
-            // Kaufpreis als ersten Punkt
-            pricePointRepository.save(new PricePoint(null, asset.getId(), start, startValue));
-
-            // 6 Zwischenpunkte interpolieren mit leichter Variation
             long totalDays = start.until(end).getDays();
-            if (totalDays > 0) {
-                for (int i = 1; i <= 6; i++) {
-                    LocalDate date = start.plusDays((totalDays * i) / 7);
-                    double linearValue = startValue + (endValue - startValue) * i / 7.0;
-                    // ±5% Variation für realistische Schwankungen
-                    double variation = 1.0 + (random.nextDouble() - 0.5) * 0.1;
-                    double value = Math.round(linearValue * variation * 100.0) / 100.0;
-                    pricePointRepository.save(new PricePoint(null, asset.getId(), date, value));
-                }
+            if (totalDays <= 0) {
+                pricePointRepository.save(new PricePoint(null, asset.getId(), start, startValue));
+                continue;
             }
 
-            // Aktuellen Wert als letzten Punkt
+            // Ein Punkt pro Woche für flüssigere Kurve
+            int weeks = Math.max(2, (int) (totalDays / 7));
+
+            pricePointRepository.save(new PricePoint(null, asset.getId(), start, startValue));
+
+            for (int i = 1; i < weeks; i++) {
+                LocalDate date = start.plusDays((totalDays * i) / weeks);
+                double linearValue = startValue + (endValue - startValue) * i / (double) weeks;
+                // ±4% Variation für realistische Schwankungen
+                double variation = 1.0 + (random.nextDouble() - 0.5) * 0.08;
+                double value = Math.round(linearValue * variation * 100.0) / 100.0;
+                pricePointRepository.save(new PricePoint(null, asset.getId(), date, value));
+            }
+
             pricePointRepository.save(new PricePoint(null, asset.getId(), end, endValue));
         }
     }

@@ -7,6 +7,7 @@ import de.htw_berlin.wealth_tracker.model.Asset;
 import de.htw_berlin.wealth_tracker.model.PricePoint;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import de.htw_berlin.wealth_tracker.repository.PricePointRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import java.util.List;
 
 /**
  * REST-Controller für die Verwaltung von Assets und deren Wert-Historie.
+ * Nutzt AssetDTO für die Kommunikation mit dem Frontend inkl. Eingabe-Validierung.
  */
 @RestController
 @RequestMapping("/assets")
@@ -40,7 +42,7 @@ public class AssetController {
 
     /** POST /assets – Neues Asset speichern und ersten Historien-Punkt anlegen */
     @PostMapping
-    public ResponseEntity<AssetDTO> createAsset(@RequestBody AssetDTO dto) {
+    public ResponseEntity<AssetDTO> createAsset(@Valid @RequestBody AssetDTO dto) {
         Asset saved = assetRepository.save(AssetMapper.toEntity(dto));
         // Kaufpreis als ersten Punkt speichern
         pricePointRepository.save(new PricePoint(null, saved.getId(), saved.getPurchaseDate(), saved.getPurchasePrice()));
@@ -53,7 +55,7 @@ public class AssetController {
 
     /** PUT /assets/{id} – Asset bearbeiten und Historien-Punkt anlegen wenn sich currentValue ändert */
     @PutMapping("/{id}")
-    public ResponseEntity<AssetDTO> updateAsset(@PathVariable Long id, @RequestBody AssetDTO dto) {
+    public ResponseEntity<AssetDTO> updateAsset(@PathVariable Long id, @Valid @RequestBody AssetDTO dto) {
         Asset existing = assetRepository.findById(id).orElseThrow();
         double oldValue = existing.getCurrentValue();
 

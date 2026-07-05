@@ -7,6 +7,7 @@ import de.htw_berlin.wealth_tracker.model.Asset;
 import de.htw_berlin.wealth_tracker.model.PricePoint;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import de.htw_berlin.wealth_tracker.repository.PricePointRepository;
+import de.htw_berlin.wealth_tracker.service.CryptoPriceService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +18,6 @@ import java.util.List;
 
 /**
  * REST-Controller für die Verwaltung von Assets und deren Wert-Historie.
- * Nutzt AssetDTO für die Kommunikation mit dem Frontend inkl. Eingabe-Validierung.
  */
 @RestController
 @RequestMapping("/assets")
@@ -25,10 +25,14 @@ public class AssetController {
 
     private final AssetRepository assetRepository;
     private final PricePointRepository pricePointRepository;
+    private final CryptoPriceService cryptoPriceService;
 
-    public AssetController(AssetRepository assetRepository, PricePointRepository pricePointRepository) {
+    public AssetController(AssetRepository assetRepository,
+                           PricePointRepository pricePointRepository,
+                           CryptoPriceService cryptoPriceService) {
         this.assetRepository = assetRepository;
         this.pricePointRepository = pricePointRepository;
+        this.cryptoPriceService = cryptoPriceService;
     }
 
     /** GET /assets – Alle Assets zurückgeben */
@@ -44,9 +48,7 @@ public class AssetController {
     @PostMapping
     public ResponseEntity<AssetDTO> createAsset(@Valid @RequestBody AssetDTO dto) {
         Asset saved = assetRepository.save(AssetMapper.toEntity(dto));
-        // Kaufpreis als ersten Punkt speichern
         pricePointRepository.save(new PricePoint(null, saved.getId(), saved.getPurchaseDate(), saved.getPurchasePrice()));
-        // Aktuellen Wert als zweiten Punkt speichern (falls unterschiedlich)
         if (saved.getCurrentValue() != saved.getPurchasePrice()) {
             pricePointRepository.save(new PricePoint(null, saved.getId(), LocalDate.now(), saved.getCurrentValue()));
         }
@@ -62,7 +64,6 @@ public class AssetController {
         dto.setId(id);
         Asset updated = assetRepository.save(AssetMapper.toEntity(dto));
 
-        // Wenn sich der Wert geändert hat, neuen Historien-Punkt speichern
         if (updated.getCurrentValue() != oldValue) {
             pricePointRepository.save(new PricePoint(null, id, LocalDate.now(), updated.getCurrentValue()));
         }
@@ -86,5 +87,17 @@ public class AssetController {
                 .map(p -> new PricePointDTO(p.getId(), p.getAssetId(), p.getDate(), p.getValue()))
                 .toList();
         return ResponseEntity.ok(history);
+    }
+
+    /** GET /assets/{id}/live-price – Aktuellen Krypto-Kurs von CoinGecko holen */
+    @GetMapping("/{id}/live-price")
+    public ResponseEntity<Double> getLivePrice(@PathVariable Long id) {
+        Asset asset = assetRepository.findById(id).orElseThrow();
+        Double price = cryptoPriceService.getCurrentPrice(asset.getName());
+        if (price == null) {
+            // 404 wenn keine Krypto oder API nicht erreichbar
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(price);
     }
 }

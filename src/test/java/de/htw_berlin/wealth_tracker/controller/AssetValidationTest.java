@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.htw_berlin.wealth_tracker.dto.AssetDTO;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import de.htw_berlin.wealth_tracker.repository.PricePointRepository;
+import de.htw_berlin.wealth_tracker.service.CryptoPriceService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -26,9 +27,10 @@ class AssetValidationTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
 
-    // Repositories werden gemockt (Controller braucht sie im Konstruktor)
+    // Abhängigkeiten des Controllers werden gemockt
     @MockBean private AssetRepository assetRepository;
     @MockBean private PricePointRepository pricePointRepository;
+    @MockBean private CryptoPriceService cryptoPriceService;
 
     /** Test: Ein Asset mit leerem Namen wird mit 400 Bad Request abgelehnt */
     @Test

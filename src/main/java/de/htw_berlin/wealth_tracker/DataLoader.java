@@ -32,35 +32,9 @@ public class DataLoader {
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void loadData() {
-
-        List<Asset> assets = assetRepository.saveAll(List.of(
-                // name, kategorie, aktuellerWert, kaufpreis, menge, währung, kaufdatum, notiz
-                new Asset(null, "Tagesgeldkonto", "CASH", 12000, 12000, 1, "EUR", LocalDate.of(2020, 1, 1), "Notgroschen & Puffer"),
-                new Asset(null, "Eigentumswohnung Berlin", "REAL_ESTATE", 340000, 240000, 1, "EUR", LocalDate.of(2020, 2, 1), "Vermietet, Wertsteigerung"),
-                new Asset(null, "MSCI World ETF", "STOCK", 8400, 4200, 42, "EUR", LocalDate.of(2020, 3, 15), "Sparplan seit Corona"),
-                new Asset(null, "Apple Inc.", "STOCK", 3100, 1800, 18, "EUR", LocalDate.of(2020, 5, 20), "Corona-Dip gekauft"),
-                new Asset(null, "Gold ETC", "OTHER", 3400, 3000, 5, "EUR", LocalDate.of(2020, 8, 15), "Krisenabsicherung"),
-                new Asset(null, "Bitcoin", "CRYPTO", 12500, 6500, 0.22, "EUR", LocalDate.of(2020, 11, 10), "HODL"),
-                new Asset(null, "Ethereum", "CRYPTO", 4800, 2400, 2.1, "EUR", LocalDate.of(2021, 2, 18), "Zweite Krypto-Position"),
-                new Asset(null, "SpaceX (Pre-IPO)", "OTHER", 15000, 8000, 1, "EUR", LocalDate.of(2021, 7, 1), "Private Beteiligung über Fonds"),
-                new Asset(null, "Tesla Inc.", "STOCK", 2200, 3500, 8, "EUR", LocalDate.of(2021, 11, 5), "Zu teuer eingestiegen"),
-                new Asset(null, "NVIDIA Corp.", "STOCK", 6800, 1200, 15, "EUR", LocalDate.of(2022, 8, 12), "KI-Boom mitgenommen")
-        ));
-
-        // Volatilität pro Kategorie (wie stark schwankt der Verlauf)
-        Random random = new Random(42);
-
-        for (Asset asset : assets) {
-            double volatility = switch (asset.getCategory()) {
-                case "CRYPTO" -> 0.18;      // stark schwankend
-                case "STOCK"  -> 0.09;      // moderat
-                case "OTHER"  -> 0.12;      // SpaceX/Gold mittel
-                case "REAL_ESTATE" -> 0.02; // sehr ruhig
-                case "CASH"   -> 0.001;     // praktisch flach
-                default -> 0.08;
-            };
-            generateHistory(asset, volatility, random);
-        }
+        // TEMPORÄR: Nur löschen, nichts laden
+        pricePointRepository.deleteAll();
+        assetRepository.deleteAll();
     }
 
     /**

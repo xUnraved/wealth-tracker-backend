@@ -7,7 +7,6 @@ import de.htw_berlin.wealth_tracker.model.Asset;
 import de.htw_berlin.wealth_tracker.model.PricePoint;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import de.htw_berlin.wealth_tracker.repository.PricePointRepository;
-import de.htw_berlin.wealth_tracker.service.CryptoPriceService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,14 +24,10 @@ public class AssetController {
 
     private final AssetRepository assetRepository;
     private final PricePointRepository pricePointRepository;
-    private final CryptoPriceService cryptoPriceService;
 
-    public AssetController(AssetRepository assetRepository,
-                           PricePointRepository pricePointRepository,
-                           CryptoPriceService cryptoPriceService) {
+    public AssetController(AssetRepository assetRepository, PricePointRepository pricePointRepository) {
         this.assetRepository = assetRepository;
         this.pricePointRepository = pricePointRepository;
-        this.cryptoPriceService = cryptoPriceService;
     }
 
     /** GET /assets – Alle Assets zurückgeben */
@@ -87,17 +82,5 @@ public class AssetController {
                 .map(p -> new PricePointDTO(p.getId(), p.getAssetId(), p.getDate(), p.getValue()))
                 .toList();
         return ResponseEntity.ok(history);
-    }
-
-    /** GET /assets/{id}/live-price – Aktuellen Krypto-Kurs von CoinGecko holen */
-    @GetMapping("/{id}/live-price")
-    public ResponseEntity<Double> getLivePrice(@PathVariable Long id) {
-        Asset asset = assetRepository.findById(id).orElseThrow();
-        Double price = cryptoPriceService.getCurrentPrice(asset.getName());
-        if (price == null) {
-            // 404 wenn keine Krypto oder API nicht erreichbar
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(price);
     }
 }

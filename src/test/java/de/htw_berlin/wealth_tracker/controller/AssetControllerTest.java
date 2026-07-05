@@ -5,7 +5,6 @@ import de.htw_berlin.wealth_tracker.model.Asset;
 import de.htw_berlin.wealth_tracker.model.PricePoint;
 import de.htw_berlin.wealth_tracker.repository.AssetRepository;
 import de.htw_berlin.wealth_tracker.repository.PricePointRepository;
-import de.htw_berlin.wealth_tracker.service.CryptoPriceService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
@@ -18,18 +17,14 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit-Tests für den AssetController.
- * Nutzt gemockte Repositories und Services – keine echte Datenbank nötig.
- * Jede Controller-Methode wird mit Testdaten geprüft.
+ * Nutzt gemockte Repositories – keine echte Datenbank nötig.
  */
 class AssetControllerTest {
 
-    // Gemockte Abhängigkeiten
     private final AssetRepository assetRepository = mock(AssetRepository.class);
     private final PricePointRepository pricePointRepository = mock(PricePointRepository.class);
-    private final CryptoPriceService cryptoPriceService = mock(CryptoPriceService.class);
 
-    // Controller mit den Mocks
-    private final AssetController controller = new AssetController(assetRepository, pricePointRepository, cryptoPriceService);
+    private final AssetController controller = new AssetController(assetRepository, pricePointRepository);
 
     /** Test für getAssets() – gibt alle Assets als DTOs zurück */
     @Test
@@ -99,30 +94,5 @@ class AssetControllerTest {
         assertEquals(200, response.getStatusCode().value());
         assertEquals(2, response.getBody().size());
         assertEquals(4200, response.getBody().get(0).getValue());
-    }
-
-    /** Test für getLivePrice() – gibt den Live-Kurs einer Kryptowährung zurück */
-    @Test
-    void getLivePrice_returnsPrice() {
-        Asset asset = new Asset(1L, "Bitcoin", "CRYPTO", 8000, 6000, 0.1, "EUR", LocalDate.of(2024, 1, 1), "");
-        when(assetRepository.findById(1L)).thenReturn(Optional.of(asset));
-        when(cryptoPriceService.getCurrentPrice("Bitcoin")).thenReturn(58000.0);
-
-        ResponseEntity<Double> response = controller.getLivePrice(1L);
-
-        assertEquals(200, response.getStatusCode().value());
-        assertEquals(58000.0, response.getBody());
-    }
-
-    /** Test für getLivePrice() – gibt 404 zurück wenn kein Kurs verfügbar ist */
-    @Test
-    void getLivePrice_returnsNotFoundWhenUnavailable() {
-        Asset asset = new Asset(2L, "Eigentumswohnung", "REAL_ESTATE", 300000, 240000, 1, "EUR", LocalDate.of(2024, 1, 1), "");
-        when(assetRepository.findById(2L)).thenReturn(Optional.of(asset));
-        when(cryptoPriceService.getCurrentPrice("Eigentumswohnung")).thenReturn(null);
-
-        ResponseEntity<Double> response = controller.getLivePrice(2L);
-
-        assertEquals(404, response.getStatusCode().value());
     }
 }

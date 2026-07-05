@@ -32,8 +32,6 @@ public class DataLoader {
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void loadData() {
-        pricePointRepository.deleteAll();
-        assetRepository.deleteAll();
 
         List<Asset> assets = assetRepository.saveAll(List.of(
                 // name, kategorie, aktuellerWert, kaufpreis, menge, währung, kaufdatum, notiz

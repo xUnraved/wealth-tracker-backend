@@ -52,8 +52,8 @@ public class CryptoPriceService {
                 return response.get(coinId).get("eur");
             }
         } catch (Exception e) {
-            // Bei API-Fehler null zurückgeben (Frontend zeigt dann Hinweis)
-            return null;
+            // Fehler temporär sichtbar machen für Debugging
+            throw new RuntimeException("CoinGecko-Fehler: " + e.getMessage(), e);
         }
         return null;
     }

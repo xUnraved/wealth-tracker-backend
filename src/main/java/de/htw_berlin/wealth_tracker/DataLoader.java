@@ -37,16 +37,16 @@ public class DataLoader {
 
         List<Asset> assets = assetRepository.saveAll(List.of(
                 // name, kategorie, aktuellerWert, kaufpreis, menge, währung, kaufdatum, notiz
-                new Asset(null, "MSCI World ETF", "STOCK", 8400, 4200, 42, "EUR", LocalDate.of(2019, 5, 15), "Sparplan seit Jahren"),
-                new Asset(null, "Apple Inc.", "STOCK", 3100, 1800, 18, "EUR", LocalDate.of(2020, 3, 20), "Corona-Dip gekauft"),
+                new Asset(null, "Tagesgeldkonto", "CASH", 12000, 12000, 1, "EUR", LocalDate.of(2020, 1, 1), "Notgroschen & Puffer"),
+                new Asset(null, "Eigentumswohnung Berlin", "REAL_ESTATE", 340000, 240000, 1, "EUR", LocalDate.of(2020, 2, 1), "Vermietet, Wertsteigerung"),
+                new Asset(null, "MSCI World ETF", "STOCK", 8400, 4200, 42, "EUR", LocalDate.of(2020, 3, 15), "Sparplan seit Corona"),
+                new Asset(null, "Apple Inc.", "STOCK", 3100, 1800, 18, "EUR", LocalDate.of(2020, 5, 20), "Corona-Dip gekauft"),
+                new Asset(null, "Gold ETC", "OTHER", 3400, 3000, 5, "EUR", LocalDate.of(2020, 8, 15), "Krisenabsicherung"),
                 new Asset(null, "Bitcoin", "CRYPTO", 12500, 6500, 0.22, "EUR", LocalDate.of(2020, 11, 10), "HODL"),
                 new Asset(null, "Ethereum", "CRYPTO", 4800, 2400, 2.1, "EUR", LocalDate.of(2021, 2, 18), "Zweite Krypto-Position"),
                 new Asset(null, "SpaceX (Pre-IPO)", "OTHER", 15000, 8000, 1, "EUR", LocalDate.of(2021, 7, 1), "Private Beteiligung über Fonds"),
                 new Asset(null, "Tesla Inc.", "STOCK", 2200, 3500, 8, "EUR", LocalDate.of(2021, 11, 5), "Zu teuer eingestiegen"),
-                new Asset(null, "Tagesgeldkonto", "CASH", 12000, 12000, 1, "EUR", LocalDate.of(2019, 1, 1), "Notgroschen & Puffer"),
-                new Asset(null, "Eigentumswohnung Berlin", "REAL_ESTATE", 340000, 240000, 1, "EUR", LocalDate.of(2019, 9, 1), "Vermietet, Wertsteigerung"),
-                new Asset(null, "NVIDIA Corp.", "STOCK", 6800, 1200, 15, "EUR", LocalDate.of(2022, 8, 12), "KI-Boom mitgenommen"),
-                new Asset(null, "Gold ETC", "OTHER", 3400, 3000, 5, "EUR", LocalDate.of(2020, 6, 15), "Krisenabsicherung")
+                new Asset(null, "NVIDIA Corp.", "STOCK", 6800, 1200, 15, "EUR", LocalDate.of(2022, 8, 12), "KI-Boom mitgenommen")
         ));
 
         // Volatilität pro Kategorie (wie stark schwankt der Verlauf)
